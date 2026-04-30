@@ -6,19 +6,39 @@ Field-tested pitch kit for selling a Vapi-powered AI phone agent to a small take
 
 ## What's inside
 
+### Leave-behind & calculator
 | File | What it is |
 |---|---|
 | `one-pager.pdf` | 4-page leave-behind: phone-call audit, 5-leak opportunity map with sources, 5×-rule pricing tiers, menu, sample call transcript |
 | `one-pager.html` | Source for the PDF — edit, re-render with `render-pdf.sh` |
 | `audit-calculator.html` | Live phone-leak calculator, runs offline. Open on the laptop in front of the owner; type real numbers; watch the leak update. TailormadeAI-style 2×2 hero + collapsible advanced inputs + tier ROI table |
 | `audit-calc-screenshot.png` | Preview image of the calculator |
+| `sunny-site-hero.png` | Reference screenshot of the companion Next.js site (not in this repo) |
+
+### Frameworks & scripts
+| File | What it is |
+|---|---|
 | `playbook.md` | The 3 moves you actually use at the counter (stop selling AI · assumptive close · already-created-it demo). Albert + Chris Lee frameworks distilled |
 | `scripts.md` | Counter pitch · text · voicemail · 9 objection responses (drop the package, never the price). Discovery questions for finding the pain |
-| `demo-runbook.md` | Linux laptop runbook — what to type, what to say, recovery moves if wifi dies |
+| `demo-runbook.md` | Laptop runbook — what to type, what to say, recovery moves if wifi dies |
 | `ghl-port-guide.md` | How to redeploy this kit as a Go High Level lead-gen funnel (4 options, $0–$17/mo) |
+
+### Live-edit demos (the "watch me change it" wow moments)
+| File | What it is |
+|---|---|
+| **`tools-required.md`** | Prereqs · what runs where · pre-flight checklist · what NOT needed |
+| **`agent-recipes.md`** | Change the agent live: greeting, voice, bilingual open, system-prompt edit, silence timeout. Each recipe in 60 sec or less. |
+| **`site-recipes.md`** | Change the site live via Claude Code: hero, address, featured item, brand color, holiday banner. Each in 15–90 sec. |
+| `vapi-pull.sh` | Fetch current Vapi config → `assistant.current.json` (rollback bundle) |
+| `vapi-patch.sh` | PATCH the assistant from a JSON file or stdin |
+| `recipes/*.json` | Pre-built patch payloads — drop in via `bash vapi-patch.sh recipes/01-first-message.json` |
+
+### Operational
+| File | What it is |
+|---|---|
 | `prep-demo.sh` | Pre-walk-in health check (Vapi line + Next.js cache + PDF presence) |
 | `render-pdf.sh` | Re-render the leave-behind PDF after you tweak `one-pager.html` |
-| `sunny-site-hero.png` | Reference screenshot of the companion Next.js site that lives at `apps/sunny-norevel/` (not in this repo) |
+| `.env.example` | Required env vars: `VAPI_API_KEY`, `ASSISTANT_ID`, `DEMO_NUMBER`, `OPERATOR_PHONE` |
 
 ## Setup
 

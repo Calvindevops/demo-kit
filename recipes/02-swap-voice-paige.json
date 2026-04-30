@@ -1,0 +1,7 @@
+{
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Paige",
+    "speed": 0.95
+  }
+}
