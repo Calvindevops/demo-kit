@@ -1,0 +1,11 @@
+.env
+.env.local
+*.log
+.DS_Store
+node_modules/
+
+# scratch PDF render thumbnails
+pgthumb-*.png
+
+# any tmp build outputs
+.tmp/

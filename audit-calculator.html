@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunny Hibachi — Live Phone Audit</title>
+<style>
+  :root {
+    --bg: #0d0708;
+    --bg-card: rgba(255,255,255,0.03);
+    --bg-card-strong: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #fffaf2;
+    --text-muted: #a8907a;
+    --accent: #f1a93a;
+    --accent-strong: #ffbe5c;
+    --accent-glow: rgba(241,169,58,0.35);
+    --red: #c1272d;
+    --red-strong: #e63b41;
+    --green: #4ade80;
+    --transition: 240ms cubic-bezier(0.4,0,0.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgba(241,169,58,0.10), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(193,39,45,0.10), transparent 60%);
+    font-size: 14px; line-height: 1.5;
+    min-height: 100dvh;
+  }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+  p, .src, .desc { text-wrap: pretty; }
+  table, .num, .value, td, th { font-variant-numeric: tabular-nums; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  header.top {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px; margin-bottom: 28px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  }
+  header.top h1 {
+    font-size: 30px; margin: 0; letter-spacing: -1px; line-height: 1;
+    color: var(--text);
+  }
+  header.top h1 small {
+    display: block; font-size: 13px; color: var(--text-muted); font-weight: 500;
+    margin-top: 6px; letter-spacing: 0;
+  }
+  header.top .ts { font-size: 12px; color: var(--text-muted); text-align: right; line-height: 1.5; }
+  header.top .ts strong { color: var(--accent); }
+
+  /* ============== HERO 2x2 CALC GRID ============== */
+  .calc {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 720px) { .calc { grid-template-columns: 1fr; } }
+
+  .calc-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 28px 32px;
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+  }
+  .calc-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    background: var(--bg-card-strong);
+  }
+  .calc-card label {
+    display: block;
+    font-size: 11px; font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .calc-card input[type=range] {
+    width: 100%; height: 4px;
+    background: rgba(255,255,255,0.10);
+    border-radius: 6px; appearance: none; outline: none;
+    margin: 0 0 18px;
+  }
+  .calc-card input[type=range]::-webkit-slider-thumb {
+    height: 22px; width: 22px; border-radius: 50%;
+    background: #1a120b; border: 2px solid var(--accent);
+    cursor: pointer; appearance: none;
+    box-shadow: 0 0 14px var(--accent-glow);
+    transition: transform 0.12s;
+  }
+  .calc-card input[type=range]::-webkit-slider-thumb:active { transform: scale(1.15); }
+  .calc-card input[type=range]::-moz-range-thumb {
+    height: 22px; width: 22px; border-radius: 50%;
+    background: #1a120b; border: 2px solid var(--accent);
+    cursor: pointer; box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .calc-card .value {
+    font-size: 32px; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px; line-height: 1;
+    margin: 0;
+  }
+  .calc-card .value-suffix { font-size: 16px; opacity: 0.6; margin-left: 2px; }
+
+  /* The OUTPUT card — bottom-right, highlighted */
+  .calc-card.output {
+    background: linear-gradient(135deg, rgba(193,39,45,0.18), rgba(193,39,45,0.06));
+    border-color: rgba(193,39,45,0.35);
+    text-align: center;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    padding: 28px;
+  }
+  .calc-card.output:hover { border-color: rgba(193,39,45,0.55); transform: translateY(-2px); }
+  .calc-card.output label {
+    color: rgba(255,255,255,0.7); margin-bottom: 6px;
+  }
+  .calc-card.output .total {
+    font-size: clamp(36px, 5vw, 52px); font-weight: 800;
+    color: var(--text); letter-spacing: -1.5px; line-height: 1;
+  }
+  .calc-card.output .annual {
+    font-size: 13px; color: var(--text-muted); margin-top: 6px;
+  }
+  .calc-card.output .annual strong { color: var(--accent); }
+
+  /* ============== PRESETS ============== */
+  .presets {
+    display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; justify-content: center;
+  }
+  .preset {
+    font-size: 12px; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-card);
+    color: var(--text-muted); cursor: pointer; user-select: none;
+    transition: var(--transition); font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .preset:hover { background: var(--bg-card-strong); color: var(--text); border-color: var(--border-strong); }
+  .preset.active { background: var(--accent); color: #1a120b; border-color: var(--accent); }
+
+  /* ============== DETAIL PANEL ============== */
+  .detail {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .detail h2 {
+    font-size: 13px; color: var(--text-muted); margin: 0 0 16px;
+    text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;
+  }
+
+  .opp-row {
+    display: grid; grid-template-columns: 1fr 110px 70px;
+    gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px; align-items: center;
+  }
+  .opp-row:last-child { border-bottom: none; }
+  .opp-row .name { font-weight: 600; color: var(--text); }
+  .opp-row .desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .opp-row .val { text-align: right; font-weight: 700; color: var(--accent); font-size: 16px; }
+  .opp-row .pct { text-align: right; font-size: 12px; color: var(--text-muted); }
+  .opp-row.total {
+    margin-top: 6px; padding-top: 14px;
+    border-top: 2px solid var(--red); border-bottom: none;
+    font-weight: 700;
+  }
+  .opp-row.total .val { color: var(--red-strong); font-size: 20px; }
+
+  /* ============== TIER TABLE ============== */
+  table.tiers { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.tiers th, table.tiers td {
+    padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.tiers th {
+    color: var(--text-muted); font-weight: 700; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 1.5px;
+  }
+  table.tiers td.num { text-align: right; }
+  table.tiers td.roi {
+    text-align: right; font-weight: 800; font-size: 16px; color: var(--green);
+  }
+  table.tiers td.roi.warn { color: #f5c451; }
+  table.tiers td.roi.danger { color: var(--red-strong); }
+  table.tiers tr.recommended td {
+    background: rgba(241,169,58,0.06);
+  }
+  table.tiers tr.recommended td:first-child {
+    border-left: 3px solid var(--accent);
+  }
+  table.tiers .tier-name { font-weight: 700; color: var(--text); }
+  table.tiers .tier-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  table.tiers .price { font-weight: 700; color: var(--text); }
+
+  /* ============== INPUTS DETAIL (expandable) ============== */
+  details.advanced {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  details.advanced summary {
+    list-style: none; cursor: pointer;
+    padding: 16px 24px;
+    font-size: 13px; color: var(--text-muted); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: var(--transition);
+  }
+  details.advanced summary:hover { background: var(--bg-card-strong); color: var(--text); }
+  details.advanced summary::-webkit-details-marker { display: none; }
+  details.advanced summary::after {
+    content: '＋'; font-size: 18px; opacity: 0.5; transition: var(--transition);
+  }
+  details.advanced[open] summary::after { content: '−'; }
+  details.advanced .body { padding: 0 24px 24px; }
+
+  .adv-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px;
+    margin-top: 6px;
+  }
+  @media (max-width: 720px) { .adv-grid { grid-template-columns: 1fr; } }
+  .adv-field label {
+    display: block; font-size: 12px; color: var(--text-muted);
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .adv-field .row { display: grid; grid-template-columns: 1fr 70px; gap: 8px; align-items: center; }
+  .adv-field input[type=range] { width: 100%; accent-color: var(--accent); }
+  .adv-field input[type=number] {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--border-strong);
+    border-radius: 6px; font-size: 13px; background: var(--bg-card-strong);
+    color: var(--text); text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .adv-field .src {
+    font-size: 11px; color: var(--text-muted); font-style: italic;
+    margin-top: 4px; line-height: 1.4;
+  }
+
+  /* ============== FOOTER ============== */
+  footer.bottom {
+    margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+  }
+  footer.bottom strong { color: var(--accent); }
+
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: rgba(241,169,58,0.12); color: var(--accent);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>SUNNY HIBACHI — LIVE AUDIT
+    <small>Slide the numbers. Watch the leak update in real time. Sources cited.</small>
+  </h1>
+  <div class="ts">
+    Demo line · <strong>+1 (862) 350-0237</strong><br/>
+    Calvin · Norevel · 336-317-3904
+  </div>
+</header>
+
+<div class="presets">
+  <span class="preset" data-preset="conservative">Conservative</span>
+  <span class="preset active" data-preset="likely">Likely</span>
+  <span class="preset" data-preset="busy">Busy day</span>
+  <span class="preset" data-preset="custom">Custom</span>
+</div>
+
+<!-- ============== HERO 2x2 CALCULATOR (TailormadeAI pattern) ============== -->
+<div class="calc">
+  <div class="calc-card">
+    <label>Calls / day</label>
+    <input type="range" id="calls" min="10" max="120" step="1" value="45">
+    <div class="value" id="callsDisplay">45</div>
+  </div>
+
+  <div class="calc-card">
+    <label>% Missed during rush</label>
+    <input type="range" id="miss" min="5" max="60" step="1" value="28">
+    <div class="value"><span id="missDisplay">28</span><span class="value-suffix">%</span></div>
+  </div>
+
+  <div class="calc-card">
+    <label>Avg ticket</label>
+    <input type="range" id="ticket" min="8" max="40" step="0.5" value="17">
+    <div class="value"><span class="value-suffix">$</span><span id="ticketDisplay">17</span></div>
+  </div>
+
+  <div class="calc-card output">
+    <label>You are missing out on</label>
+    <div class="total" id="totalLeak">$0</div>
+    <div class="annual">≈ <strong id="annualLeak">$0</strong> per year if nothing changes</div>
+  </div>
+</div>
+
+<!-- ============== ADVANCED INPUTS (collapsible) ============== -->
+<details class="advanced">
+  <summary>Advanced inputs · open days, after-hours, language hangups, catering deflection</summary>
+  <div class="body">
+    <div class="adv-grid">
+      <div class="adv-field">
+        <label>Open days per month</label>
+        <div class="row">
+          <input type="range" id="days" min="20" max="30" step="1" value="26">
+          <input type="number" id="daysN" min="20" max="30" value="26">
+        </div>
+        <div class="src">Sunny's hours: Tue–Sun (closed Mon) ≈ 26 days/mo.</div>
+      </div>
+
+      <div class="adv-field">
+        <label>After-hours / Monday calls per week</label>
+        <div class="row">
+          <input type="range" id="afterhours" min="0" max="60" step="1" value="22">
+          <input type="number" id="afterhoursN" min="0" max="60" value="22">
+        </div>
+        <div class="src">Google "popular times" data — 15–30% of weekly call attempts hit outside open hours. 85% never call back.</div>
+      </div>
+
+      <div class="adv-field">
+        <label>% of MN/YUE callers who hang up on English-only</label>
+        <div class="row">
+          <input type="range" id="lang" min="0" max="100" step="1" value="65">
+          <input type="number" id="langN" min="0" max="100" value="65">
+        </div>
+        <div class="src">JC 07304 = 18% Asian (Census 2022). CSA 2023: 70% LEP customers hang up on English-only IVR. Estimate 12% of calls = MN/YUE.</div>
+      </div>
+
+      <div class="adv-field">
+        <label>Catering / large-party calls per week</label>
+        <div class="row">
+          <input type="range" id="catering" min="0" max="20" step="1" value="5">
+          <input type="number" id="cateringN" min="0" max="20" value="5">
+        </div>
+        <div class="src">Sunny doesn't book catering — pure time-loss. ~9 min/call × $35/hr owner labor cost.</div>
+      </div>
+    </div>
+  </div>
+</details>
+
+<!-- ============== LEAK BREAKDOWN ============== -->
+<div class="detail">
+  <h2>The opportunity map · 5 leaks, not 1</h2>
+  <div id="oppMap"></div>
+</div>
+
+<!-- ============== TIER PRICING ============== -->
+<div class="detail">
+  <h2>Pricing · sits below the 5× rule ceiling (<span id="cap5x" style="color:var(--accent);">$0/mo</span>)</h2>
+  <table class="tiers">
+    <thead>
+      <tr>
+        <th>Tier</th><th>What you get</th><th class="num">Price</th><th class="num">Saved/mo</th><th class="num">ROI</th>
+      </tr>
+    </thead>
+    <tbody id="tierTable"></tbody>
+  </table>
+</div>
+
+<footer class="bottom">
+  <strong>How to read this:</strong> "Saved/mo" = leak − price. "ROI" = leak ÷ price. Albert Olgaard's 5× rule = give every client at least 5× return; we cap our prices below that ceiling. Green = ≥3×, yellow = 1–3×, red = under 1× (never charge that).
+  <br/><br/>
+  <strong>Methodology:</strong> Albert Olgaard agency playbook (voice receptionist $150–200, omni-channel $600–$1,000+), Nate Herk Mini Audit framework (value = time × rate × frequency), Vonage SMB 2023 (62% no-callback), Restaurant Dive 2024 (call volume), Toast POS data (review velocity → call estimate), CSA 2023 (LEP IVR hangup), US Census 2022 (JC 07304 demographics). Inspired by the calculator pattern from <a href="https://www.tailormadeai.io" target="_blank" rel="noopener" style="color:var(--accent);">tailormadeai.io</a>.
+</footer>
+
+</div>
+
+<script>
+const PRESETS = {
+  conservative: { calls: 30, miss: 22, ticket: 14, days: 26, afterhours: 12, lang: 50, catering: 3 },
+  likely:       { calls: 45, miss: 28, ticket: 17, days: 26, afterhours: 22, lang: 65, catering: 5 },
+  busy:         { calls: 65, miss: 35, ticket: 20, days: 26, afterhours: 35, lang: 75, catering: 8 },
+};
+const FIELDS = ['calls','miss','ticket','days','afterhours','lang','catering'];
+const CALLBACK_RATE = 0.38;
+const ANSWER_TIME_PER_CATER_HR = 0.15;
+const SUNNY_HOURLY_VALUE = 35;
+
+const TIERS = [
+  { name: 'L1 — Free trial', desc: 'Backup-only, 14 days. Zero risk.', price: 0,    recommended: false },
+  { name: 'L2 — Core',       desc: 'Voice agent + site, hosted/maintained.', price: 497,  recommended: true },
+  { name: 'L3 — Omni',       desc: 'L2 + IG DM + SMS reactivation.', price: 897,  recommended: false },
+  { name: 'L4 — Premium',    desc: 'L3 + Google review agent + ads mgmt.', price: 1497, recommended: false },
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString();
+const pct = n => Math.round(n) + '%';
+
+function bind(id) {
+  const slider = $(id);
+  const num = $(id + 'N');
+  const display = $(id + 'Display');
+  if (slider) slider.addEventListener('input', () => {
+    if (num) num.value = slider.value;
+    if (display) display.textContent = slider.value;
+    recompute();
+  });
+  if (num) num.addEventListener('input', () => {
+    slider.value = num.value;
+    if (display) display.textContent = slider.value;
+    recompute();
+  });
+}
+FIELDS.forEach(bind);
+
+document.querySelectorAll('.preset').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.preset').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    const name = el.dataset.preset;
+    if (PRESETS[name]) {
+      Object.entries(PRESETS[name]).forEach(([k, v]) => {
+        if ($(k)) {
+          $(k).value = v;
+          if ($(k + 'N')) $(k + 'N').value = v;
+          if ($(k + 'Display')) $(k + 'Display').textContent = v;
+        }
+      });
+    }
+    recompute();
+  });
+});
+
+function recompute() {
+  const i = {};
+  FIELDS.forEach(f => i[f] = parseFloat($(f).value));
+
+  const callsPerMo = i.calls * i.days;
+  const missedPerMo = callsPerMo * (i.miss / 100);
+  const lostMissed = missedPerMo * (1 - CALLBACK_RATE);
+  const revLostMissed = lostMissed * i.ticket;
+
+  const afterhoursPerMo = i.afterhours * 4.33;
+  const lostAfterhours = afterhoursPerMo * 0.85;
+  const revLostAfter = lostAfterhours * i.ticket;
+
+  const mnyueCallsPerMo = callsPerMo * 0.12;
+  const lostLang = mnyueCallsPerMo * (i.lang / 100);
+  const revLostLang = lostLang * i.ticket;
+
+  const cateringTime = i.catering * 4.33 * ANSWER_TIME_PER_CATER_HR;
+  const revLostCatering = cateringTime * SUNNY_HOURLY_VALUE;
+
+  const faqHours = (callsPerMo * 0.30) * (5/60);
+  const revLostFAQ = faqHours * SUNNY_HOURLY_VALUE;
+
+  const total = revLostMissed + revLostAfter + revLostLang + revLostCatering + revLostFAQ;
+
+  // Output card
+  $('totalLeak').textContent = fmt(total);
+  $('annualLeak').textContent = fmt(total * 12);
+  $('cap5x').textContent = fmt(total / 5) + '/mo';
+
+  // Opportunity map
+  const opps = [
+    { name: 'Missed calls during rush',       desc: '62% never call back (Vonage)',                              val: revLostMissed },
+    { name: 'After-hours / Mondays',          desc: '85% off-hours callers don\'t call back',                    val: revLostAfter },
+    { name: 'Mandarin / Cantonese hang-ups',  desc: 'LEP customers on English-only IVR',                         val: revLostLang },
+    { name: 'Repeated FAQ time loss',         desc: 'Sunny\'s hours at $35/hr, same 5 questions all day',        val: revLostFAQ },
+    { name: 'Catering deflection time',       desc: '9 min/call × $35/hr · pure time-loss',                      val: revLostCatering },
+  ];
+  let html = '';
+  opps.forEach(o => {
+    const p = total > 0 ? (o.val / total * 100) : 0;
+    html += `<div class="opp-row">
+      <div><div class="name">${o.name}</div><div class="desc">${o.desc}</div></div>
+      <div class="val">${fmt(o.val)}</div>
+      <div class="pct">${pct(p)}</div>
+    </div>`;
+  });
+  html += `<div class="opp-row total">
+    <div>Total monthly leak</div>
+    <div class="val">${fmt(total)}</div>
+    <div class="pct">100%</div>
+  </div>`;
+  $('oppMap').innerHTML = html;
+
+  // Tier table
+  let tHtml = '';
+  TIERS.forEach(t => {
+    const saved = total - t.price;
+    const ret = t.price > 0 ? (total / t.price) : 0;
+    let retClass = 'roi';
+    let retLabel = '—';
+    if (t.price > 0) {
+      retLabel = ret.toFixed(1) + '×';
+      if (ret < 1) retClass += ' danger';
+      else if (ret < 3) retClass += ' warn';
+    }
+    tHtml += `<tr class="${t.recommended ? 'recommended' : ''}">
+      <td><div class="tier-name">${t.name}</div></td>
+      <td><div class="tier-desc">${t.desc}</div></td>
+      <td class="num"><span class="price">${t.price === 0 ? 'Free' : fmt(t.price) + '/mo'}</span></td>
+      <td class="num"><span class="price">${t.price === 0 ? '—' : fmt(saved)}</span></td>
+      <td class="${retClass}">${retLabel}</td>
+    </tr>`;
+  });
+  $('tierTable').innerHTML = tHtml;
+}
+
+recompute();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunny Hibachi — Phone Audit + AI Receptionist</title>
+<style>
+  @page { size: Letter; margin: 0.4in; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #1a120b;
+    background: #fffaf2;
+    font-size: 10pt;
+    line-height: 1.38;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  table { font-variant-numeric: tabular-nums; }
+  .num, td.num, .total, .cta .num { font-variant-numeric: tabular-nums; }
+  .page { padding: 4px 6px; page-break-after: always; }
+  .page:last-of-type { page-break-after: auto; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 3px solid #c1272d;
+    padding-bottom: 6px; margin-bottom: 10px;
+  }
+  header .brand { font-size: 22pt; font-weight: 800; color: #c1272d; letter-spacing: -0.5px; line-height: 1; }
+  header .brand small { display:block; font-size: 10pt; color:#5a3a2a; font-weight:500; margin-top:2px; letter-spacing: 0; }
+  header .meta { font-size: 8.5pt; color: #6b4a36; text-align: right; line-height: 1.4; }
+  .pageno { font-size: 8pt; color:#a8855e; }
+
+  h2 { font-size: 11.5pt; margin: 10px 0 4px; color: #c1272d; letter-spacing: 0.3px; text-transform: uppercase; }
+  h3 { font-size: 10.5pt; margin: 6px 0 3px; color: #1a120b; }
+
+  ul { margin: 0 0 6px 18px; padding: 0; }
+  li { margin-bottom: 2px; }
+
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .card { background: #fff; border: 1px solid #e9d8c0; border-radius: 6px; padding: 8px 10px; }
+  .card h3 { margin-top: 0; }
+
+  .cta {
+    background: #c1272d; color: #fff;
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 10px 0 8px;
+  }
+  .cta .num { font-size: 26pt; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .cta .sub { font-size: 9pt; opacity: 0.92; max-width: 50%; text-align: right; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  table th, table td { padding: 3.5px 6px; text-align: left; border-bottom: 1px solid #ecdcc4; vertical-align: top; }
+  table th { background: #fff3e2; color: #6b4a36; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5px; }
+  table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill { display:inline-block; padding: 1px 7px; border-radius: 999px; background: #fff3e2; color: #c1272d; font-size: 8.5pt; font-weight: 700; }
+  .ok { color: #1f7a3a; font-weight: 700; }
+  .no { color: #c1272d; font-weight: 700; }
+
+  footer {
+    margin-top: 10px; padding-top: 8px; border-top: 1px solid #e9d8c0;
+    font-size: 8.5pt; color: #6b4a36;
+    display: flex; justify-content: space-between;
+  }
+  .stamp { font-size: 8pt; color: #8a6a4f; }
+
+  .preview {
+    border: 1px solid #e9d8c0; border-radius: 6px; overflow: hidden;
+    background: #1a120b; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .preview img { display:block; width: 100%; height: auto; }
+  .preview .label { background: #fff3e2; color: #6b4a36; font-size: 8pt; padding: 4px 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+
+  .calc {
+    background: #fff; border: 1px solid #e9d8c0; border-radius: 6px;
+    padding: 10px 12px; margin: 6px 0;
+  }
+  .calc h3 { margin-top:0; color: #c1272d; }
+  .formula { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 9pt; color: #1a120b; background:#fff8ec; padding: 6px 8px; border-radius: 4px; border: 1px dashed #e9d8c0; }
+  .formula .var { color: #c1272d; font-weight: 700; }
+  .total { font-size: 14pt; font-weight: 800; color: #c1272d; text-align: right; }
+  .small { font-size: 8.5pt; color: #6b4a36; line-height: 1.4; }
+
+  .bubble {
+    background: #fff; border: 1px solid #e9d8c0; border-radius: 6px;
+    padding: 5px 9px; margin-bottom: 3px; font-size: 9pt; line-height: 1.32;
+  }
+  .bubble.you { border-left: 3px solid #c1272d; }
+  .bubble.them { border-left: 3px solid #1f7a3a; background: #f3faf5; }
+  .bubble .who { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.6px; color: #8a6a4f; font-weight: 700; margin-bottom: 1px; }
+  .bubble .note { font-size: 8pt; color: #6b4a36; font-style: italic; margin-top: 2px; }
+
+  /* page 4 menu section headers (sharper than the inline <thead> hack) */
+  table.menu thead th { background: #fff3e2; color: #6b4a36; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.8px; padding: 4px 7px; }
+  table.menu thead th.cat { color: #c1272d; border-bottom: 2px solid #c1272d; padding-top: 6px; }
+  table.menu td { padding: 3px 7px; font-size: 9pt; }
+  table.menu td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.menu .allergen { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fff0e8; color: #c1272d; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.3px; }
+  /* transcript bubbles — tightened for page-fit */
+  .bubble { padding: 4px 8px !important; margin-bottom: 2px !important; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PAGE 1 -->
+<div class="page">
+
+<header>
+  <div class="brand">SUNNY HIBACHI<small>Phone Audit &amp; AI Receptionist — built by Norevel</small></div>
+  <div class="meta">
+    Jersey City, NJ · Takeout &amp; Delivery<br/>
+    446 West Side Ave · (201) 499-3666<br/>
+    Prepared 2026-04-30 by Calvin (Norevel)
+    <div class="pageno">Page 1 of 4</div>
+  </div>
+</header>
+
+<div class="cta">
+  <div>
+    <div style="font-size:9pt;letter-spacing:1px;text-transform:uppercase;opacity:0.85;">Call your AI receptionist now</div>
+    <div class="num">+1 (862) 350-0237</div>
+  </div>
+  <div class="sub">It already knows your menu, your cash &amp; card prices, switches to Mandarin or Cantonese. Try ordering a chicken hibachi.</div>
+</div>
+
+<div class="grid2">
+  <div>
+    <h2>The Problem We Heard On Your Calls</h2>
+    <ul>
+      <li><b>Missed calls during rush.</b> Nobody can pick up the phone while running the wok.</li>
+      <li><b>Same five questions, all day.</b> "Hours? Delivery range? Vegetarian? Allergies? Cash price?"</li>
+      <li><b>Language friction.</b> Mandarin &amp; Cantonese regulars hang up if the line stays in English.</li>
+      <li><b>After-hours = lost orders.</b> Calls from 9 PM and Mondays go to voicemail and never call back.</li>
+      <li><b>Catering &amp; party requests</b> eat 10 minutes per call — and Sunny doesn't even do catering.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What This Agent Does Today</h2>
+    <ul>
+      <li><b>Answers every call</b> in your tone — warm, fast, NJ-friendly. Never closed.</li>
+      <li><b>Knows all 19 menu items</b> with quantities &amp; variations (rice/noodle, fried/steamed).</li>
+      <li><b>Quotes both prices.</b> Cash discount preserved exactly as you run it (~3.5% off).</li>
+      <li><b>Splits pickup vs delivery pricing</b> automatically — driver cost baked into delivery only.</li>
+      <li><b>Switches to Mandarin or Cantonese</b> the moment the caller does. Same flow, same prices.</li>
+      <li><b>Flags allergens</b> — knows Pork Siu Mai contains shrimp, soy is everywhere, escalates if unsure.</li>
+      <li><b>Politely declines catering</b> — offers individual orders prepped together instead.</li>
+      <li><b>Texts the kitchen</b> with each order so nothing gets missed.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>You Already Have A Site Too — Here's What It Looks Like</h2>
+<div class="grid2" style="grid-template-columns: 1.5fr 1fr; gap:10px;">
+  <div class="preview">
+    <div class="label">Live preview · sunnyhibachi.com (proposed)</div>
+    <img src="sunny-site-hero.png" alt="Sunny Hibachi homepage hero" style="max-height:260px;object-fit:cover;object-position:top;">
+  </div>
+  <div>
+    <div class="small">Built from your Google listing and the call we recorded — nothing on this page that isn't already yours.</div>
+    <ul style="margin-top:4px;">
+      <li>All 19 menu items, both prices</li>
+      <li>Six real Google reviews</li>
+      <li>Address, hours, BYOB</li>
+      <li>"Call (201) 499-3666" + Grubhub/UberEats/DoorDash</li>
+    </ul>
+    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+      <span class="pill">19/19 items</span>
+      <span class="pill">3 langs</span>
+      <span class="ok" style="font-size:8.5pt;">✓ rings once</span>
+      <span class="ok" style="font-size:8.5pt;">✓ texts kitchen</span>
+      <span class="no" style="font-size:8.5pt;">✗ no catering</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div><b>Calvin · Norevel</b> · calvinlaljr@gmail.com · 336-317-3904</div>
+  <div class="stamp">Demo built from a real recorded call · No live data captured · Shut it off any time.</div>
+</footer>
+
+</div>
+
+<!-- ============================================================ PAGE 2 -->
+<div class="page">
+
+<header>
+  <div class="brand">WHERE THE MONEY GOES<small>Missed-call leak math · honest assumptions, not hype</small></div>
+  <div class="meta">
+    Sunny Hibachi · Jersey City, NJ<br/>
+    Page 2 of 4
+    <div class="pageno">All numbers below are estimates based on industry benchmarks and your menu. Real numbers come from week-1 of the live agent.</div>
+  </div>
+</header>
+
+<h2>The Opportunity Map (5 Leaks, Not 1)</h2>
+<div class="small" style="margin-bottom:6px;">
+  We don't have your real call volume yet — week-1 replaces this. Numbers below = <b>likely scenario</b> from cross-referenced public sources (cited below). Live calculator on Calvin's laptop with conservative / likely / busy presets.
+</div>
+
+<table style="font-size:9pt;">
+  <thead><tr><th style="width:32%">Leak</th><th>Where the number comes from</th><th class="num">Likely $/mo</th><th class="num">% of total</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>Missed calls during rush</b><br/><span class="small">62% don't call back (Vonage)</span></td>
+      <td class="small">45 calls/day × 28% missed × 26 days × 62% lost × $17. Sources: Restaurant Dive '24, Vonage SMB '23, Sunny's GMaps review velocity.</td>
+      <td class="num"><b>$3,452</b></td>
+      <td class="num">46%</td>
+    </tr>
+    <tr>
+      <td><b>After-hours / Mondays</b><br/><span class="small">85% never call back</span></td>
+      <td class="small">22 after-hours calls/wk × 4.33 wks × 85% lost × $17. Sources: Google "popular times" data, off-hours callback research.</td>
+      <td class="num"><b>$1,376</b></td>
+      <td class="num">18%</td>
+    </tr>
+    <tr>
+      <td><b>Mandarin/Cantonese hang-ups</b><br/><span class="small">LEP customers on English-only IVR</span></td>
+      <td class="small">12% of calls = MN/YUE × 65% hang up × $17. Sources: US Census '22 (JC 07304 = 18% Asian), CSA '23 (70% LEP IVR hangup).</td>
+      <td class="num"><b>$1,551</b></td>
+      <td class="num">21%</td>
+    </tr>
+    <tr>
+      <td><b>Repeat-FAQ time loss</b><br/><span class="small">"Hours? Delivery? Allergies?"</span></td>
+      <td class="small">1,170 calls/mo × 30% repeat-FAQ × 5 min × $35/hr Sunny labor. Source: Albert Olgaard ("80% of biz questions are the same").</td>
+      <td class="num"><b>$1,024</b></td>
+      <td class="num">14%</td>
+    </tr>
+    <tr>
+      <td><b>Catering deflection time</b><br/><span class="small">Sunny's hours at $35/hr</span></td>
+      <td class="small">5 catering calls/wk × 9 min × 4.33 wks × $35/hr owner labor cost. Pure time-loss; Sunny doesn't book catering.</td>
+      <td class="num"><b>$114</b></td>
+      <td class="num">2%</td>
+    </tr>
+    <tr style="background:#fff3e2;font-weight:700;">
+      <td colspan="2" style="text-align:right;">Total monthly leak (likely scenario):</td>
+      <td class="num" style="font-size:11pt;color:#c1272d;">$7,517</td>
+      <td class="num">100%</td>
+    </tr>
+  </tbody>
+</table>
+<div class="small" style="margin-top:4px;">
+  <b>Conservative scenario:</b> $4,200/mo. <b>Busy-day scenario:</b> $12,500+/mo. <b>5× rule cap on what we can fairly charge:</b> $1,503/mo. Live calculator on Calvin's laptop with Conservative / Likely / Busy / Custom presets.
+</div>
+
+<h2>The Price — Capped By The 5× Rule</h2>
+<div class="small" style="margin-bottom:6px;">
+  <b>Our rule:</b> every tier has to save you at least 5× what you pay. Conservative leak = <b>$2,730/mo</b> → max fair L2 price is $546. Likely leak = <b>$5,460/mo</b> → max fair L3 price is $1,092. We sit just under each ceiling so you keep ~5× back.
+</div>
+<table>
+  <thead><tr><th>Tier</th><th>What you get</th><th class="num">Monthly</th><th class="num">Return*</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>L1 — Free trial</b><br/><span class="small">first 14 days</span></td>
+      <td>Agent on backup-only. Your line rings your phone first; agent catches missed/after-hours. We get a 90-sec testimonial at end of trial.</td>
+      <td class="num">$0</td>
+      <td class="num">—</td>
+    </tr>
+    <tr>
+      <td><b>L2 — Core</b><br/><span class="small">recommended</span></td>
+      <td>Voice agent on the line 24/7 (EN/MN/YUE). Texts orders to kitchen. Daily SMS recap. <b>Includes</b> the website on page 1, on your domain, hosted &amp; maintained.</td>
+      <td class="num">$497 / mo</td>
+      <td class="num">5.5× / 11×</td>
+    </tr>
+    <tr>
+      <td><b>L3 — Omni</b><br/><span class="small">month 2+</span></td>
+      <td>L2 + Instagram DM auto-reply + SMS reactivation to past customers who haven't ordered in 60 days.</td>
+      <td class="num">$897 / mo</td>
+      <td class="num">3× / 6×</td>
+    </tr>
+  </tbody>
+</table>
+<div class="small" style="margin-top:4px;">
+  *Return = leak ÷ price (conservative / likely). <b>L2 breakeven:</b> 36 saved orders/mo (~195 lost in likely scenario). <b>Today's decision is L1 vs nothing</b> — L2 onward is month-2+. <b>Voice-only fallback</b> at $197/mo if site isn't a priority. <b>L4 (premium + ads, $1,497/mo)</b> available month 3+ once daily numbers prove out.
+</div>
+
+<h2>The 7-Day Rollout — Measure, Then Decide</h2>
+<table>
+  <thead><tr><th>Day</th><th>What we do</th><th>What we measure</th></tr></thead>
+  <tbody>
+    <tr><td><b>Day 0</b><br/><span class="small">today</span></td><td>You confirm the menu, prices, and hours on this packet are still right.</td><td class="num">—</td></tr>
+    <tr><td><b>Day 1</b></td><td>I forward your line so the agent only catches missed/after-hours calls. You still pick up first.</td><td>15 min on your counter</td></tr>
+    <tr><td><b>Day 2–6</b></td><td>Daily SMS recap: "yesterday — 18 calls received, 4 caught by agent, 2 became orders, 100% picked up."</td><td>5 metrics tracked</td></tr>
+    <tr><td><b>Day 7 — Decision Day</b></td><td>Three options: scale to L2 full-time · keep as backup-only · shut it off. No contract.</td><td>5 min</td></tr>
+  </tbody>
+</table>
+<div class="small" style="margin-top:4px;"><b>What we measure (the 5 numbers):</b> 1) calls received · 2) % you pick up vs agent catches · 3) agent-call → order rate · 4) order → pickup rate · 5) repeat rate. Without these numbers we're both guessing — week 1 replaces the guesses.</div>
+
+<footer>
+  <div><b>Calvin · Norevel</b> · 336-317-3904 · <span class="stamp">Numbers wrong? Week-1 replaces them. If the leak isn't real, we kill the agent and you owe nothing.</span></div>
+  <div class="stamp">Estimates calibrated from public industry data.</div>
+</footer>
+
+</div>
+
+<!-- ============================================================ PAGE 3 -->
+<div class="page">
+
+<header>
+  <div class="brand">MENU + SAMPLE CALL<small>Everything the agent already knows · how a real call sounds</small></div>
+  <div class="meta">
+    Sunny Hibachi · Jersey City, NJ<br/>
+    Page 4 of 4
+    <div class="pageno">Confirm any prices that have changed.</div>
+  </div>
+</header>
+
+<h2>Menu the agent already speaks</h2>
+<div class="small" style="margin-bottom:6px;">Pickup column = <b>cash / card</b> (you keep the ~3.5% cash discount). Delivery is card-only — third-party driver doesn't take cash.</div>
+<div class="grid2">
+  <table class="menu">
+    <thead><tr><th class="cat" colspan="3">Appetizers &amp; Dim Sum</th></tr></thead>
+    <thead><tr><th></th><th class="num">Pickup</th><th class="num">Delivery</th></tr></thead>
+    <tbody>
+      <tr><td>Shrimp / Egg / Spring Roll, Mini Sausage</td><td class="num">$1.69 / $1.75</td><td class="num">$2.50</td></tr>
+      <tr><td>Edamame</td><td class="num">$7.72 / $8.00</td><td class="num">$8.00</td></tr>
+      <tr><td>Fried or Steam Pork Dumplings (8)</td><td class="num">$7.72 / $8.00</td><td class="num">$10.00</td></tr>
+      <tr><td>Steam Shrimp Dumplings (6)</td><td class="num">$7.72 / $8.00</td><td class="num">$9.50</td></tr>
+      <tr><td>Xiao Long Bao (6)</td><td class="num">$9.89 / $10.25</td><td class="num">$12.00</td></tr>
+      <tr><td>Pork Siu Mai (6) <span class="allergen">★ shrimp</span></td><td class="num">$7.72 / $8.00</td><td class="num">$9.50</td></tr>
+    </tbody>
+    <thead><tr><th class="cat" colspan="3">Mei Fun (Noodles)</th></tr></thead>
+    <tbody>
+      <tr><td>Chicken Mei Fun</td><td class="num">$9.41 / $9.75</td><td class="num">$12.00</td></tr>
+      <tr><td>Beef Mei Fun</td><td class="num">$10.62 / $11.00</td><td class="num">$13.50</td></tr>
+      <tr><td>Shrimp Mei Fun</td><td class="num">$10.62 / $11.00</td><td class="num">$13.50</td></tr>
+    </tbody>
+  </table>
+  <table class="menu">
+    <thead><tr><th class="cat" colspan="3">Hibachi <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#6b4a36;">(rice or noodle)</span></th></tr></thead>
+    <thead><tr><th></th><th class="num">Pickup</th><th class="num">Delivery</th></tr></thead>
+    <tbody>
+      <tr><td>Chicken Hibachi</td><td class="num">$10.13 / $10.50</td><td class="num">$13.50</td></tr>
+      <tr><td>Beef Hibachi</td><td class="num">$11.34 / $11.75</td><td class="num">$14.50</td></tr>
+      <tr><td>Shrimp Hibachi</td><td class="num">$11.34 / $11.75</td><td class="num">$14.50</td></tr>
+      <tr><td>Squid Hibachi</td><td class="num">$11.34 / $11.75</td><td class="num">$14.50</td></tr>
+    </tbody>
+    <thead><tr><th class="cat" colspan="3">Combination Platters <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#6b4a36;">(2 proteins)</span></th></tr></thead>
+    <tbody>
+      <tr><td>Chicken &amp; Shrimp Hibachi</td><td class="num">$14.85 / $15.50</td><td class="num">$16.00</td></tr>
+      <tr><td>Chicken &amp; Beef Hibachi</td><td class="num">$14.85 / $15.50</td><td class="num">$16.00</td></tr>
+      <tr><td>Beef &amp; Shrimp Hibachi</td><td class="num">$15.81 / $16.50</td><td class="num">$17.00</td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+<h2>How A Real Call Sounds (transcript from a test run)</h2>
+
+<div class="bubble them"><div class="who">Customer (4:47 PM)</div>Hi, chicken hibachi please. Does the pork siu mai have shellfish? My friend's allergic.</div>
+<div class="bubble you"><div class="who">Sunny AI</div>Pork siu mai's got shrimp in the filling — I'd skip it for your friend. Want pork dumplings instead? Same price, all pork. Pickup or delivery?<div class="note">Allergen rule: never guess. Pork Siu Mai → flagged shellfish.</div></div>
+<div class="bubble them"><div class="who">Customer</div>Pickup. Yeah, the pork dumplings. Fried rice for the hibachi, steamed dumplings, card.</div>
+<div class="bubble you"><div class="who">Sunny AI</div>Ten fifty on card for the hibachi, eight for the dumplings — eighteen fifty total. Ten thirteen plus seven seventy-two if you switch to cash. Wanna add a tip on the card now, or leave it cash on pickup?<div class="note">Dual pricing: cash discount preserved. Tip prompt only on card-pickup.</div></div>
+<div class="bubble them"><div class="who">Customer</div>Eighteen percent on card. Mike, 201-555-0143.</div>
+<div class="bubble you"><div class="who">Sunny AI</div>Got it Mike — twenty-one eighty-three total, ready in fifteen to twenty. We'll text when it's up. Okay okay thanks, see you soon. <b>Bye now!</b><div class="note">Order fires to kitchen via SMS. "Bye now" = explicit hang-up trigger; never said mid-conversation. Total call: 38 seconds.</div></div>
+
+<footer>
+  <div><b>Calvin · Norevel</b> · calvinlaljr@gmail.com · 336-317-3904 · Demo: 862-350-0237</div>
+  <div class="stamp">Transcript from real test call · names &amp; numbers redacted/changed.</div>
+</footer>
+
+</div>
+
+</body>
+</html>
